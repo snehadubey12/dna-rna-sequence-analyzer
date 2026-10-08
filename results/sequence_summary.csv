@@ -1,0 +1,6 @@
+Sequence ID,Type,Length,A,G,C,T/U,GC Content (%),Total ORFs
+dna_1,DNA,12,3,3,2,4,41.67,0
+dna_2,DNA,13,3,4,3,3,53.85,0
+rna_1,RNA,12,2,4,3,3,58.33,0
+orf_test,DNA,9,5,2,0,2,22.22,1
+reverse_orf_test,DNA,9,2,0,2,5,22.22,1

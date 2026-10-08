@@ -1,0 +1,115 @@
+DNA/RNA SEQUENCE ANALYZER REPORT
+==================================================
+
+Sequence ID: dna_1
+Sequence: ATGGCCATTGTA
+Type: DNA
+Length: 12 bp
+
+Nucleotide Composition
+-------------------------
+A: 3
+G: 3
+C: 2
+T: 4
+GC Content: 41.67%
+
+ORF ANALYSIS
+-------------------------
+No ORFs found.
+==================================================
+
+Sequence ID: dna_2
+Sequence: ATGCGTACGATCG
+Type: DNA
+Length: 13 bp
+
+Nucleotide Composition
+-------------------------
+A: 3
+G: 4
+C: 3
+T: 3
+GC Content: 53.85%
+
+ORF ANALYSIS
+-------------------------
+No ORFs found.
+==================================================
+
+Sequence ID: rna_1
+Sequence: AUGGCCAUGGCU
+Type: RNA
+Length: 12 bp
+
+Nucleotide Composition
+-------------------------
+A: 2
+G: 4
+C: 3
+U: 3
+GC Content: 58.33%
+
+ORF ANALYSIS
+-------------------------
+No ORFs found.
+==================================================
+
+Sequence ID: orf_test
+Sequence: ATGAAATAG
+Type: DNA
+Length: 9 bp
+
+Nucleotide Composition
+-------------------------
+A: 5
+G: 2
+C: 0
+T: 2
+GC Content: 22.22%
+
+ORF ANALYSIS
+-------------------------
+Total ORFs: 1
+
+ORF 1
+Strand: +
+Reading Frame: 1
+Start: 1
+End: 9
+Length: 9 bp
+Start Codon: ATG
+Stop Codon: TAG
+Protein: MK*
+
+==================================================
+
+Sequence ID: reverse_orf_test
+Sequence: CTATTTCAT
+Type: DNA
+Length: 9 bp
+
+Nucleotide Composition
+-------------------------
+A: 2
+G: 0
+C: 2
+T: 5
+GC Content: 22.22%
+
+ORF ANALYSIS
+-------------------------
+Total ORFs: 1
+
+ORF 1
+Strand: -
+Reading Frame: -1
+Start: 1
+End: 9
+Length: 9 bp
+Start Codon: ATG
+Stop Codon: TAG
+Protein: MK*
+
+==================================================
+
