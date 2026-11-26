@@ -1,4 +1,27 @@
+# Python virtual environment
 .venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Testing
+.pytest_cache/
+.coverage
+
+# Backup folders
+frontend_backup/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# Temporary files
+*.log
+*.tmp
+.DS_Storevenv/
 __pycache__/
 *.pyc
 .pytest_cache/

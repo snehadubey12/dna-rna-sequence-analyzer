@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DNA/RNA Sequence Analyzer</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <header>
+        <h1>DNA/RNA Sequence Analyzer</h1>
+        <p>A Bioinformatics Sequence Analysis Tool</p>
+    </header>
+
+    <main>
+        <section class="upload-section">
+            <h2>Upload FASTA File</h2>
+
+            <p>Select a DNA or RNA FASTA file for analysis.</p>
+
+            <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas">
+
+            <button id="analyzeButton">Analyze Sequence</button>
+        </section>
+
+        <section id="resultsSection">
+            <h2>Analysis Results</h2>
+            <div id="results">
+                Your analysis results will appear here.
+            </div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+
+</body>
+</html>

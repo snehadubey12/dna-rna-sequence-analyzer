@@ -1,4 +1,9 @@
-from src.main import identify_sequence, analyze_sequence
+from src.sequence_analysis import (
+    identify_sequence,
+    calculate_gc_content,
+    analyze_sequence
+)
+
 from src.orf_analysis import find_orfs
 
 
@@ -16,6 +21,16 @@ def test_invalid_sequence():
 
 def test_empty_sequence():
     assert identify_sequence("") == "Invalid"
+
+
+def test_gc_content():
+    assert calculate_gc_content("ATGC") == 50.0
+    assert calculate_gc_content("GGCC") == 100.0
+    assert calculate_gc_content("ATAT") == 0.0
+
+
+def test_empty_gc_content():
+    assert calculate_gc_content("") == 0.0
 
 
 def test_orf_detection():
@@ -41,33 +56,22 @@ def test_reverse_strand_orf_detection():
     assert reverse_orfs[0]["end"] == 9
     assert reverse_orfs[0]["protein"] == "MK*"
 
-def test_gc_content():
-    from src.main import calculate_gc_content
 
-    assert calculate_gc_content("ATGC") == 50.0
-    assert calculate_gc_content("GGCC") == 100.0
-    assert calculate_gc_content("ATAT") == 0.0
+def test_dna_analysis():
+    result = analyze_sequence("ATGAAATAG")
 
-def test_empty_gc_content():
-    from src.main import calculate_gc_content
+    assert result["type"] == "DNA"
+    assert result["length"] == 9
+    assert result["gc_content"] == 22.22
+    assert result["protein"] == "MK*"
 
-    assert calculate_gc_content("") == 0.0
 
-def test_empty_gc_content():
-    from src.main import calculate_gc_content
+def test_orf_analysis_in_sequence_engine():
+    result = analyze_sequence("ATGAAATAG")
 
-    assert calculate_gc_content("") == 0.0
+    assert result["orf_statistics"]["total_orfs"] == 1
 
-def test_biopython_translation():
-    from Bio.Seq import Seq
-
-    sequence = Seq("ATGAAATAG")
-
-    assert str(sequence.translate()) == "MK*"
-
-def test_rna_translation():
-    from Bio.Seq import Seq
-
-    sequence = Seq("AUGAAAUAG")
-
-    assert str(sequence.translate()) == "MK*"
+    assert result["orfs"][0]["strand"] == "+"
+    assert result["orfs"][0]["start"] == 1
+    assert result["orfs"][0]["end"] == 9
+    assert result["orfs"][0]["protein"] == "MK*"
