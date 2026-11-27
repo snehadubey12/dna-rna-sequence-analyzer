@@ -9,12 +9,12 @@ from src.sequence_analysis import analyze_sequence
 
 app = FastAPI(
     title="DNA/RNA Sequence Analyzer",
-    description="A bioinformatics tool for DNA and RNA sequence analysis",
+    description="A tool for DNA and RNA sequence analysis",
     version="1.0.0"
 )
 
 
-# Frontend-backend connection
+# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -37,77 +37,113 @@ def home():
 
 @app.get("/health")
 def health_check():
-    return {"status": "healthy"}
+    return {
+        "status": "healthy"
+    }
 
 
 @app.post("/api/analyze-fasta")
 async def analyze_fasta(file: UploadFile = File(...)):
 
-    allowed_extensions = {".fasta", ".fa", ".fna", ".fas"}
-
-    extension = Path(file.filename or "").suffix.lower()
-
-    if extension not in allowed_extensions:
+    # Check filename
+    if not file.filename:
         raise HTTPException(
             status_code=400,
             detail="Please upload a valid FASTA file."
         )
 
-    content = await file.read()
+    filename = file.filename.replace("\\", "/").split("/")[-1]
+    extension = Path(filename).suffix.lower()
 
-    if not content:
+    # Supported file formats
+    allowed_extensions = [
+        ".fasta",
+        ".fa",
+        ".fna",
+        ".fas",
+        ".txt"
+    ]
+
+    if extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400,
+            detail="Unsupported file format. Upload FASTA, FA, FNA, FAS or FASTA-formatted TXT files."
+        )
+
+    # Read uploaded file
+    contents = await file.read()
+
+    if not contents:
         raise HTTPException(
             status_code=400,
             detail="The uploaded file is empty."
         )
 
-    if len(content) > 5 * 1024 * 1024:
+    # Maximum file size: 5 MB
+    if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(
             status_code=413,
-            detail="File size must not exceed 5 MB."
+            detail="File size exceeds the 5 MB limit."
         )
 
     try:
+
+        # Save uploaded file temporarily
         with tempfile.TemporaryDirectory() as temp_dir:
 
-            fasta_path = Path(temp_dir) / "uploaded.fasta"
-            fasta_path.write_bytes(content)
+            temp_file = Path(temp_dir) / filename
+            temp_file.write_bytes(contents)
 
-            records = read_fasta(str(fasta_path))
+            # Read FASTA records
+            records = read_fasta(str(temp_file))
 
-            if not records:
-                raise HTTPException(
-                    status_code=400,
-                    detail="No FASTA sequences found."
-                )
+        if not records:
+            raise HTTPException(
+                status_code=400,
+                detail="No FASTA sequences found in the uploaded file."
+            )
 
-            results = []
+        results = []
 
-            for record in records:
+        # Analyze each Biopython SeqRecord
+        for record in records:
 
-                result = analyze_sequence(str(record.seq))
-                result["id"] = record.id
+            sequence = str(record.seq)
 
-                if result["type"] != "Invalid":
-                    results.append(result)
+            analysis = analyze_sequence(sequence)
 
-            if not results:
-                raise HTTPException(
-                    status_code=400,
-                    detail="No valid DNA or RNA sequences found."
-                )
+            # Skip invalid sequences
+            if analysis["type"] == "Invalid":
+                continue
 
-            return {
-                "message": "Analysis completed successfully!",
-                "total_sequences": len(results),
-                "results": results
-            }
+            # Attach FASTA record ID
+            analysis["id"] = record.id
+
+            results.append(analysis)
+
+        if not results:
+            raise HTTPException(
+                status_code=400,
+                detail="No valid DNA or RNA sequences found in the file."
+            )
+
+        return {
+            "message": "Analysis completed successfully!",
+            "total_sequences": len(results),
+            "results": results
+        }
 
     except HTTPException:
         raise
 
-    except Exception as error:
+    except UnicodeDecodeError:
         raise HTTPException(
-            status_code=500,
-            detail=f"Analysis failed: {str(error)}"
+            status_code=400,
+            detail="The uploaded file must contain readable FASTA text."
+        )
+
+    except Exception as e:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Unable to process the FASTA file: {str(e)}"
         )
