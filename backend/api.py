@@ -3,7 +3,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from pathlib import Path
 import tempfile
 
-from src.sequence_io import read_fasta
+from src.sequence_io import read_fasta, read_genbank
 from src.sequence_analysis import analyze_sequence
 
 
@@ -45,18 +45,16 @@ def health_check():
 @app.post("/api/analyze-fasta")
 async def analyze_fasta(file: UploadFile = File(...)):
 
-    # Check filename
     if not file.filename:
         raise HTTPException(
             status_code=400,
-            detail="Please upload a valid FASTA file."
+            detail="Please upload a valid sequence file."
         )
 
     filename = file.filename.replace("\\", "/").split("/")[-1]
     extension = Path(filename).suffix.lower()
 
-    # Supported file formats
-    allowed_extensions = [
+    fasta_extensions = [
         ".fasta",
         ".fa",
         ".fna",
@@ -64,13 +62,21 @@ async def analyze_fasta(file: UploadFile = File(...)):
         ".txt"
     ]
 
+    genbank_extensions = [
+        ".gb",
+        ".gbk",
+        ".gbff",
+        ".gbf"
+    ]
+
+    allowed_extensions = fasta_extensions + genbank_extensions
+
     if extension not in allowed_extensions:
         raise HTTPException(
             status_code=400,
-            detail="Unsupported file format. Upload FASTA, FA, FNA, FAS or FASTA-formatted TXT files."
+            detail="Unsupported format. Upload FASTA, FASTA TXT, GB, GBK, GBFF or GBF files."
         )
 
-    # Read uploaded file
     contents = await file.read()
 
     if not contents:
@@ -79,7 +85,6 @@ async def analyze_fasta(file: UploadFile = File(...)):
             detail="The uploaded file is empty."
         )
 
-    # Maximum file size: 5 MB
     if len(contents) > 5 * 1024 * 1024:
         raise HTTPException(
             status_code=413,
@@ -88,35 +93,33 @@ async def analyze_fasta(file: UploadFile = File(...)):
 
     try:
 
-        # Save uploaded file temporarily
         with tempfile.TemporaryDirectory() as temp_dir:
 
             temp_file = Path(temp_dir) / filename
             temp_file.write_bytes(contents)
 
-            # Read FASTA records
-            records = read_fasta(str(temp_file))
+            if extension in genbank_extensions:
+                records = read_genbank(str(temp_file))
+            else:
+                records = read_fasta(str(temp_file))
 
         if not records:
             raise HTTPException(
                 status_code=400,
-                detail="No FASTA sequences found in the uploaded file."
+                detail="No sequence records found in the uploaded file."
             )
 
         results = []
 
-        # Analyze each Biopython SeqRecord
         for record in records:
 
             sequence = str(record.seq)
 
             analysis = analyze_sequence(sequence)
 
-            # Skip invalid sequences
             if analysis["type"] == "Invalid":
                 continue
 
-            # Attach FASTA record ID
             analysis["id"] = record.id
 
             results.append(analysis)
@@ -139,11 +142,11 @@ async def analyze_fasta(file: UploadFile = File(...)):
     except UnicodeDecodeError:
         raise HTTPException(
             status_code=400,
-            detail="The uploaded file must contain readable FASTA text."
+            detail="The uploaded file must contain readable sequence text."
         )
 
     except Exception as e:
         raise HTTPException(
             status_code=400,
-            detail=f"Unable to process the FASTA file: {str(e)}"
+            detail=f"Unable to process the sequence file: {str(e)}"
         )

@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -15,22 +16,32 @@
     </header>
 
     <main>
+
         <section class="upload-section">
-            <h2>Upload FASTA File</h2>
+            <h2>Upload Sequence File</h2>
 
-            <p>Select a DNA or RNA FASTA file for analysis.</p>
+            <p>
+                Select a DNA or RNA sequence file for analysis.
+                Supported formats: FASTA, TXT and GenBank.
+            </p>
 
-            <input type="file" id="fastaFile" accept=".fasta,.fa,.fna,.fas">
+            <input
+                type="file"
+                id="fastaFile"
+                accept=".fasta,.fa,.fna,.fas,.txt,.gb,.gbk,.gbff,.gbf"
+            >
 
             <button id="analyzeButton">Analyze Sequence</button>
         </section>
 
         <section id="resultsSection">
             <h2>Analysis Results</h2>
+
             <div id="results">
                 Your analysis results will appear here.
             </div>
         </section>
+
     </main>
 
     <script src="script.js"></script>
