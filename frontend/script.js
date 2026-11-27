@@ -5,6 +5,13 @@ const resultsDiv = document.getElementById("results");
 let latestAnalysisData = null;
 
 // ======================================
+// BACKEND API CONNECTION
+// ======================================
+
+const API_URL =
+    "https://dna-rna-sequence-analyzer-2vul.onrender.com/api/analyze-fasta";
+
+// ======================================
 // HELPER FUNCTIONS
 // ======================================
 
@@ -850,7 +857,7 @@ analyzeButton.addEventListener("click", async function () {
     try {
 
         const response = await fetch(
-            "http://127.0.0.1:8000/api/analyze-fasta",
+            API_URL,
             {
                 method: "POST",
                 body: formData
