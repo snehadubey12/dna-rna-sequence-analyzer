@@ -14,7 +14,6 @@ app = FastAPI(
 )
 
 
-# CORS configuration
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
@@ -52,29 +51,22 @@ async def analyze_fasta(file: UploadFile = File(...)):
         )
 
     filename = file.filename.replace("\\", "/").split("/")[-1]
-    extension = Path(filename).suffix.lower()
+    filename_lower = filename.lower()
 
     fasta_extensions = [
-        ".fasta",
-        ".fa",
-        ".fna",
-        ".fas",
-        ".txt"
+        ".fasta", ".fa", ".fna", ".fas", ".txt"
     ]
 
     genbank_extensions = [
-        ".gb",
-        ".gbk",
-        ".gbff",
-        ".gbf"
+        ".gb", ".gbk", ".gbff", ".gbf"
     ]
 
-    allowed_extensions = fasta_extensions + genbank_extensions
-
-    if extension not in allowed_extensions:
+    if not filename_lower.endswith(
+        tuple(fasta_extensions + genbank_extensions)
+    ):
         raise HTTPException(
             status_code=400,
-            detail="Unsupported format. Upload FASTA, FASTA TXT, GB, GBK, GBFF or GBF files."
+            detail="Unsupported file format. Upload FASTA, TXT or GenBank files."
         )
 
     contents = await file.read()
@@ -98,7 +90,23 @@ async def analyze_fasta(file: UploadFile = File(...)):
             temp_file = Path(temp_dir) / filename
             temp_file.write_bytes(contents)
 
-            if extension in genbank_extensions:
+            # Detect GenBank files, including .gb.txt downloads
+            is_genbank = filename_lower.endswith(
+                tuple(genbank_extensions)
+            ) or filename_lower.endswith(
+                (".gb.txt", ".gbk.txt", ".gbff.txt", ".gbf.txt")
+            )
+
+            # Also detect GenBank content inside ordinary .txt files
+            if filename_lower.endswith(".txt"):
+                first_line = contents.decode(
+                    "utf-8", errors="replace"
+                ).lstrip("\ufeff").splitlines()
+
+                if first_line and first_line[0].strip().startswith("LOCUS"):
+                    is_genbank = True
+
+            if is_genbank:
                 records = read_genbank(str(temp_file))
             else:
                 records = read_fasta(str(temp_file))

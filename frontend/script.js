@@ -4,10 +4,6 @@ const resultsDiv = document.getElementById("results");
 
 let latestAnalysisData = null;
 
-// ======================================
-// BACKEND API CONNECTION
-// ======================================
-
 const API_URL =
     "https://dna-rna-sequence-analyzer-2vul.onrender.com/api/analyze-fasta";
 
@@ -28,7 +24,6 @@ function escapeHTML(value) {
     );
 }
 
-// Information cards
 function createResultCard(title, content) {
     const card = document.createElement("div");
     card.className = "result-card";
@@ -46,7 +41,10 @@ function createResultCard(title, content) {
     return card;
 }
 
-// Sequence cards
+// ======================================
+// SEQUENCE CARDS WITH SHOW MORE / LESS
+// ======================================
+
 function createSequenceCard(title, sequence) {
     const card = document.createElement("div");
     card.className = "result-card sequence-card";
@@ -56,12 +54,126 @@ function createSequenceCard(title, sequence) {
 
     const value = document.createElement("div");
     value.className = "sequence-value";
-    value.textContent = sequence || "Not available";
+
+    value.style.whiteSpace = "pre-wrap";
+    value.style.overflowWrap = "anywhere";
+    value.style.fontFamily = "monospace";
+    value.style.lineHeight = "1.6";
+
+    const fullSequence = String(sequence || "");
+
+    const charactersPerLine = 60;
+    const previewLineCount = 3;
+
+    const sequenceLines = fullSequence.match(
+        new RegExp(`.{1,${charactersPerLine}}`, "g")
+    ) || [];
+
+    const previewSequence = sequenceLines
+        .slice(0, previewLineCount)
+        .join("\n");
+
+    value.textContent = fullSequence
+        ? previewSequence
+        : "Not available";
 
     card.appendChild(heading);
     card.appendChild(value);
 
+    if (sequenceLines.length > previewLineCount) {
+        const toggleButton = document.createElement("button");
+
+        toggleButton.type = "button";
+        toggleButton.className = "sequence-toggle-button";
+        toggleButton.textContent = "Show More";
+        toggleButton.style.marginTop = "12px";
+
+        let expanded = false;
+
+        toggleButton.addEventListener("click", function () {
+            expanded = !expanded;
+
+            if (expanded) {
+                value.textContent = sequenceLines.join("\n");
+                toggleButton.textContent = "Show Less";
+            } else {
+                value.textContent = previewSequence;
+                toggleButton.textContent = "Show More";
+            }
+        });
+
+        card.appendChild(toggleButton);
+    }
+
     return card;
+}
+
+// ======================================
+// EXPANDABLE ORF NUCLEOTIDE SEQUENCE
+// ======================================
+
+function createExpandableORFSequence(sequence) {
+    const cell = document.createElement("td");
+
+    const fullSequence = String(sequence || "Not available");
+
+    const charactersPerLine = 50;
+    const previewLineCount = 2;
+
+    const sequenceLines = fullSequence.match(
+        new RegExp(`.{1,${charactersPerLine}}`, "g")
+    ) || [];
+
+    const previewSequence = sequenceLines
+        .slice(0, previewLineCount)
+        .join("\n");
+
+    const sequenceDisplay = document.createElement("div");
+
+    sequenceDisplay.className = "orf-sequence-preview";
+
+    sequenceDisplay.style.fontFamily = "monospace";
+    sequenceDisplay.style.fontSize = "12px";
+    sequenceDisplay.style.whiteSpace = "pre-wrap";
+    sequenceDisplay.style.overflowWrap = "anywhere";
+    sequenceDisplay.style.lineHeight = "1.5";
+
+    sequenceDisplay.textContent = previewSequence;
+
+    cell.appendChild(sequenceDisplay);
+
+    if (sequenceLines.length > previewLineCount) {
+        const toggleButton = document.createElement("button");
+
+        toggleButton.type = "button";
+        toggleButton.className = "orf-sequence-toggle";
+        toggleButton.textContent = "Show More";
+
+        toggleButton.style.marginTop = "8px";
+        toggleButton.style.padding = "5px 10px";
+        toggleButton.style.fontSize = "12px";
+
+        let expanded = false;
+
+        toggleButton.addEventListener("click", function () {
+            expanded = !expanded;
+
+            if (expanded) {
+                sequenceDisplay.textContent =
+                    sequenceLines.join("\n");
+
+                toggleButton.textContent = "Show Less";
+            } else {
+                sequenceDisplay.textContent = previewSequence;
+
+                toggleButton.textContent = "Show More";
+            }
+        });
+
+        cell.appendChild(toggleButton);
+    }
+
+    return cell;
 }
 
 // ======================================
@@ -228,15 +340,25 @@ function createCompositionChart(composition) {
 }
 
 // ======================================
+// ORF SORTING
+// ======================================
+
+function sortORFsByLength(orfs) {
+    return [...(orfs || [])].sort(
+        (a, b) => Number(b.length) - Number(a.length)
+    );
+}
+
+// ======================================
 // ORF RESULTS TABLE
 // ======================================
 
-function createORFTable(orfs) {
+function createORFTable(orfs, sequenceIndex) {
     const container = document.createElement("div");
     container.className = "orf-table-container";
 
     const heading = document.createElement("h3");
-    heading.textContent = "ORF Results";
+    heading.textContent = "Top 5 Longest ORFs";
 
     container.appendChild(heading);
 
@@ -248,6 +370,9 @@ function createORFTable(orfs) {
         return container;
     }
 
+    const sortedORFs = sortORFsByLength(orfs);
+    const topFiveORFs = sortedORFs.slice(0, 5);
+
     const table = document.createElement("table");
     table.className = "orf-table";
 
@@ -258,6 +383,7 @@ function createORFTable(orfs) {
         "Start",
         "End",
         "Length",
+        "Nucleotide Sequence",
         "Protein"
     ];
 
@@ -275,7 +401,7 @@ function createORFTable(orfs) {
 
     const tbody = document.createElement("tbody");
 
-    orfs.forEach((orf, index) => {
+    topFiveORFs.forEach((orf, index) => {
         const row = document.createElement("tr");
 
         const values = [
@@ -284,21 +410,69 @@ function createORFTable(orfs) {
             orf.frame,
             orf.start,
             orf.end,
-            `${orf.length} bp`,
-            orf.protein
+            `${orf.length} bp`
         ];
 
         values.forEach(value => {
             const cell = document.createElement("td");
-            cell.textContent = value;
+            cell.textContent = value ?? "Not available";
             row.appendChild(cell);
         });
+
+        // Expandable nucleotide sequence
+        row.appendChild(
+            createExpandableORFSequence(orf.sequence)
+        );
+
+        // Protein sequence
+        const proteinCell = document.createElement("td");
+        proteinCell.textContent = orf.protein ?? "Not available";
+        proteinCell.style.fontFamily = "monospace";
+        proteinCell.style.fontSize = "12px";
+        proteinCell.style.overflowWrap = "anywhere";
+
+        row.appendChild(proteinCell);
 
         tbody.appendChild(row);
     });
 
     table.appendChild(tbody);
     container.appendChild(table);
+
+    // VIEW ALL ORFs BUTTON
+
+    if (sortedORFs.length > 5) {
+        const viewAllButton = document.createElement("button");
+
+        viewAllButton.textContent =
+            `View All ORFs (${sortedORFs.length})`;
+
+        viewAllButton.style.marginTop = "20px";
+
+        viewAllButton.addEventListener("click", function () {
+            try {
+                sessionStorage.setItem(
+                    "orfAnalysisData",
+                    JSON.stringify(latestAnalysisData)
+                );
+
+                window.location.href =
+                    `all_orfs.html?sequenceIndex=${sequenceIndex}`;
+
+            } catch (error) {
+                alert("Unable to open all ORFs. Please try again.");
+            }
+        });
+
+        container.appendChild(viewAllButton);
+
+    } else {
+        const message = document.createElement("p");
+        message.textContent = "All detected ORFs are shown.";
+        message.style.marginTop = "15px";
+
+        container.appendChild(message);
+    }
 
     return container;
 }
@@ -715,7 +889,6 @@ function displayResults(data) {
 
     resultsDiv.appendChild(total);
 
-    // PDF Download Button
     const downloadButton = document.createElement("button");
 
     downloadButton.textContent = "⬇ Download PDF Report";
@@ -727,10 +900,8 @@ function displayResults(data) {
 
     resultsDiv.appendChild(downloadButton);
 
-    // Dashboard
     resultsDiv.appendChild(createDashboardOverview(data));
 
-    // Individual sequence results
     data.results.forEach((result, index) => {
 
         const section = document.createElement("section");
@@ -770,10 +941,8 @@ function displayResults(data) {
 
         section.appendChild(sequenceHeading);
 
-        section.appendChild(createSequenceCard(
-            "Original Sequence",
-            result.sequence
-        ));
+        // Original Sequence remains hidden on the main page.
+        // It is still included in the PDF report.
 
         section.appendChild(createSequenceCard(
             "Complement",
@@ -817,7 +986,9 @@ function displayResults(data) {
             orfs.length
         ));
 
-        section.appendChild(createORFTable(orfs));
+        section.appendChild(
+            createORFTable(orfs, index)
+        );
 
         if (result.orf_statistics) {
             const stats = result.orf_statistics;
@@ -844,7 +1015,7 @@ analyzeButton.addEventListener("click", async function () {
 
     if (!file) {
         resultsDiv.textContent =
-            "Please select a FASTA file first.";
+            "Please select a sequence file first.";
         return;
     }
 

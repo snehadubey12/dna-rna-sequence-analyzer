@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>All ORFs | DNA/RNA Analyzer</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        .orf-page-heading {
+            margin-bottom: 25px;
+        }
+
+        .orf-page-heading h1 {
+            color: var(--dark);
+            margin-bottom: 8px;
+        }
+
+        .orf-page-heading p {
+            color: var(--muted);
+        }
+
+        .orf-information {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+            margin-bottom: 25px;
+        }
+
+        .orf-information h2 {
+            color: var(--brown);
+            margin-bottom: 10px;
+        }
+
+        .orf-full-table {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            border: 1px solid var(--border);
+            box-shadow: var(--shadow);
+        }
+
+        .orf-full-table .orf-table-container {
+            margin-top: 0;
+        }
+
+        .orf-sequence-cell {
+            font-family: monospace;
+            font-size: 12px;
+            min-width: 200px;
+            max-width: 350px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .orf-back-button {
+            display: inline-block;
+            margin-top: 25px;
+            text-decoration: none;
+            color: white;
+            background: linear-gradient(120deg, #76583f, #a17b59);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-weight: 600;
+        }
+
+        .orf-back-button:hover {
+            opacity: 0.9;
+        }
+    </style>
+
+</head>
+
+<body>
+
+    <header>
+        <h1>DNA/RNA Sequence Analyzer</h1>
+        <p>Complete Open Reading Frame Analysis</p>
+    </header>
+
+    <main>
+
+        <section class="orf-page-heading">
+
+            <h1>All Detected ORFs</h1>
+
+            <p>
+                Explore all detected Open Reading Frames,
+                sorted from longest to shortest.
+            </p>
+
+        </section>
+
+        <section class="orf-information">
+
+            <h2 id="sequenceTitle">Sequence Information</h2>
+
+            <p id="orfSummary">
+                Loading ORF information...
+            </p>
+
+        </section>
+
+        <section class="orf-full-table">
+
+            <div id="allOrfsContainer">
+                <p>Loading all ORFs...</p>
+            </div>
+
+        </section>
+
+        <a href="index.html" class="orf-back-button">
+            ← Back to Analyzer
+        </a>
+
+    </main>
+
+    <script src="all_orfs.js"></script>
+
+</body>
+
+</html>
